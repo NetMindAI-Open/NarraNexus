@@ -1098,7 +1098,14 @@ class SkillModule(XYZBaseModule):
         max_uncompressed_bytes = 100 * 1024 * 1024
         max_uncompressed_mb = max_uncompressed_bytes // (1024 * 1024)
 
-        with zipfile.ZipFile(zip_file_path, "r") as zip_ref:
+        try:
+            zip_file = zipfile.ZipFile(zip_file_path, "r")
+        except zipfile.BadZipFile as e:
+            # BadZipFile is an OSError, not a ValueError: wrap it so every
+            # invalid-package rejection is a ValueError and routes map it to 400.
+            raise ValueError(f"Invalid skill package: {e}") from e
+
+        with zip_file as zip_ref:
             members = zip_ref.infolist()
             if len(members) > max_entries:
                 raise ValueError(
