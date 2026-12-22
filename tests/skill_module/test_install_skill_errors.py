@@ -97,6 +97,19 @@ def test_path_traversal_message_includes_offending_path(skill_module, tmp_path):
     assert "../../etc/evil.txt" in msg or "etc/evil.txt" in msg
 
 
+# -------- not a zip at all: rejection must be a ValueError (HTTP 400) ---
+
+
+def test_invalid_zip_rejected_as_value_error(skill_module, tmp_path):
+    """A file that is not a zip archive must raise ValueError like the other
+    package checks, so route handlers map it to 400 instead of 500."""
+    zip_path = tmp_path / "not-a-zip.zip"
+    zip_path.write_bytes(b"this is not a zip archive")
+    with pytest.raises(ValueError) as exc_info:
+        skill_module.install_skill(zip_path)
+    assert "not a zip" in str(exc_info.value).lower()
+
+
 # -------- happy path: zip with SKILL.md installs cleanly ---------------
 
 

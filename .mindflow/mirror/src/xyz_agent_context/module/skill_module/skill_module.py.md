@@ -1,7 +1,16 @@
 ---
 code_file: src/xyz_agent_context/module/skill_module/skill_module.py
-last_verified: 2026-07-28
+last_verified: 2026-12-22
 ---
+
+## 2026-12-22 — 非法 zip 归档统一抛 ValueError
+
+`_extract_zip_safely` 打开压缩包时捕获 `zipfile.BadZipFile`(继承自 `OSError`,不是
+`ValueError`)并包成 `ValueError("Invalid skill package: File is not a zip file")`。
+这样 `install_skill` / `extract_skill_package` 的所有非法包路径都统一是
+`ValueError`,`routes/skills.py` 的 `except ValueError` 会把它转成 400 而不是落入
+兜底 500。测试:`tests/skill_module/test_install_skill_errors.py`
+(`test_invalid_zip_rejected_as_value_error`)。
 
 ## 2026-07-28 — R4d：所有目录遍历改为按名排序（等长重排型缓存断点）
 
